@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up | aPMapp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/auth.css" />
+  </head>
+  <body data-page="signup">
+    <main class="auth-shell">
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <span class="material-symbols-outlined">factory</span>
+        </div>
+        <h1>aPMapp</h1>
+        <p class="brand-sub">Industrial Project Management</p>
+      </div>
+
+      <div class="auth-card">
+        <h2>Sign Up</h2>
+        <p class="subtitle">Create your organization account.</p>
+        <p id="inviteBanner" class="invite-banner" hidden>Invitation detected. Set your password to activate account.</p>
+
+        <form id="signupForm">
+          <div class="field" data-signup-standard>
+            <label for="name">Full Name</label>
+            <input id="name" name="name" type="text" placeholder="John Doe" required />
+          </div>
+          <div class="field" data-signup-standard>
+            <label for="organization_name">Organization Name</label>
+            <input id="organization_name" name="organization_name" type="text" placeholder="Company Inc." required />
+          </div>
+          <div class="field" data-signup-standard>
+            <label for="email">Work Email</label>
+            <input id="email" name="email" type="email" placeholder="name@company.com" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit">Create Account</button>
+        </form>
+
+        <div class="row">
+          <a href="/login">Already have an account?</a>
+        </div>
+        <p id="formMessage" class="msg"></p>
+      </div>
+
+      <div class="auth-footer">
+        <p>© 2024 aPMapp Industrial Systems. All rights reserved.</p>
+      </div>
+    </main>
+
+    <script src="/auth.js"></script>
+  </body>
+</html>

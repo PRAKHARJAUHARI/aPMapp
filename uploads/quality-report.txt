@@ -1,0 +1,13 @@
+Quality Inspection Report
+-------------------------
+Component: Mill 1 Gearbox
+Inspector: Priya (Quality Manager)
+Date: 2026-03-11
+
+Checks:
+- Dimensional tolerance: PASS
+- Hardness range: PASS
+- Surface cracks: NONE
+- Assembly alignment: PASS
+
+Status: Approved for dispatch

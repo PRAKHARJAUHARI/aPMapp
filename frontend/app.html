@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>aPMapp | Industrial Project Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/app-shell.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Toggle menu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <div id="sidebarOverlay" class="sidebar-overlay"></div>
+      <aside class="sidebar" id="sidebarNav">
+        <div class="brand-block">
+          <h1>aPMapp</h1>
+          <p>Industrial Project Management</p>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-button active" data-view="projects">Projects</button>
+          <button class="nav-button" data-view="dashboard">Dashboard</button>
+          <button class="nav-button" data-view="teams">Teams</button>
+          <button class="nav-button" data-view="vendors">Vendors</button>
+          <button class="nav-button" data-view="documents">Documents</button>
+          <button class="nav-button" data-view="notifications">Notifications</button>
+          <button class="nav-button" data-view="admin" id="adminNavButton">Admin Panel</button>
+        </nav>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <h2>Factory Project Workspace</h2>
+            <p id="currentUserSummary"></p>
+          </div>
+          <div class="topbar-actions">
+            <button id="logoutButton" type="button">Logout</button>
+          </div>
+        </header>
+
+        <section id="view-dashboard" class="view">
+          <article class="panel">
+            <h3 class="section-title">Dashboard Overview</h3>
+            <div id="overviewGrid" class="metric-grid"></div>
+            <p id="dashboardMessage" class="message-line"></p>
+          </article>
+        </section>
+
+        <section id="view-projects" class="view active">
+          <article class="panel">
+            <div class="toolbar">
+              <div class="field-group">
+                <label for="projectSelect">Project</label>
+                <select id="projectSelect"></select>
+              </div>
+              <button id="refreshProjectButton" class="secondary-button" type="button">Refresh</button>
+              <button id="openCreateProjectButton" type="button">Create Project</button>
+              <button id="openAddSectionButton" class="secondary-button" type="button">Add Section</button>
+              <button id="openAddComponentButton" class="secondary-button" type="button">Add Component</button>
+            </div>
+
+            <div class="tab-row" id="projectTabRow">
+              <button class="tab-button active" data-project-tab="overview">Overview</button>
+              <button class="tab-button" data-project-tab="sections">Sections</button>
+              <button class="tab-button" data-project-tab="chat">Project Chat</button>
+              <button class="tab-button" data-project-tab="documents">Project Documents</button>
+            </div>
+
+            <section id="project-tab-overview" class="tab-panel active">
+              <h3 class="section-title">Project Hierarchy</h3>
+              <div class="table-wrapper">
+                <table class="data-table" id="overviewHierarchyTable">
+                  <thead>
+                    <tr>
+                      <th>Section</th>
+                      <th>Components</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="project-tab-sections" class="tab-panel">
+              <h3 class="section-title">Project -> Section -> Component</h3>
+              <div class="grid-two">
+                <div>
+                  <div class="table-wrapper">
+                    <table class="data-table" id="sectionsTable">
+                      <thead>
+                        <tr>
+                          <th>Section Name</th>
+                          <th>Components</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <div class="toolbar compact">
+                    <div class="field-group">
+                      <label for="componentSearchInput">Search Components</label>
+                      <input id="componentSearchInput" type="text" placeholder="Search by name, vendor, status" />
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table class="data-table" id="componentsTable">
+                      <thead>
+                        <tr>
+                          <th data-sort="name" class="sortable">Component Name</th>
+                          <th data-sort="vendor_name" class="sortable">Vendor</th>
+                          <th data-sort="status" class="sortable">Status</th>
+                          <th data-sort="delivery_date" class="sortable">Delivery Date</th>
+                          <th data-sort="progress_percent" class="sortable">Progress</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="project-tab-chat" class="tab-panel">
+              <h3 class="section-title">Project Chat</h3>
+              <p class="helper-text">
+                Every message must tag a section and a component. Example:
+                <code>@MillingSection @Gearbox machining completed today</code>
+              </p>
+              <div id="projectChatFeed" class="chat-feed"></div>
+              <form id="projectChatForm" class="chat-form">
+                <div class="grid-two">
+                  <div class="field-group">
+                    <label for="projectChatType">Message Type</label>
+                    <select id="projectChatType">
+                      <option value="text">Text Message</option>
+                      <option value="photo">Photo Message</option>
+                      <option value="file">File Attachment</option>
+                      <option value="status_update">Status Update</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="projectChatAttachment">Attachment URL</label>
+                    <input id="projectChatAttachment" type="text" placeholder="/uploads/your-file.ext" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="projectChatText">Message</label>
+                  <textarea id="projectChatText" rows="3" placeholder="Type message with @Section and @Component"></textarea>
+                </div>
+                <div class="form-actions">
+                  <input id="projectChatFileInput" type="file" />
+                  <button id="projectChatUploadButton" class="secondary-button" type="button">Upload File</button>
+                  <button id="projectChatCameraButton" class="secondary-button" type="button" title="Capture photo with location & timestamp">
+                    <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle">photo_camera</span> Capture
+                  </button>
+                  <input id="projectChatCameraInput" type="file" accept="image/*" capture="environment" style="display:none" />
+                  <button type="submit">Send Project Message</button>
+                </div>
+                <p id="projectChatGeoInfo" class="message-line" style="font-size:12px"></p>
+                <p id="projectChatMessage" class="message-line"></p>
+              </form>
+            </section>
+
+            <section id="project-tab-documents" class="tab-panel">
+              <h3 class="section-title">Project Documents</h3>
+              <div class="table-wrapper">
+                <table class="data-table" id="projectDocumentsTable">
+                  <thead>
+                    <tr>
+                      <th>File Name</th>
+                      <th>Type</th>
+                      <th>Upload Date</th>
+                      <th>Uploaded By</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <form id="projectDocumentForm" class="upload-form">
+                <div class="grid-two">
+                  <div class="field-group">
+                    <label for="projectDocumentTitle">Document Title</label>
+                    <input id="projectDocumentTitle" type="text" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="projectDocumentType">Document Type</label>
+                    <select id="projectDocumentType">
+                      <option value="general">General</option>
+                      <option value="po">Purchase Order</option>
+                      <option value="drawing">Drawing</option>
+                      <option value="quality">Quality</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <input id="projectDocumentFileInput" type="file" required />
+                  <button type="submit">Upload Document</button>
+                </div>
+                <p id="projectDocumentMessage" class="message-line"></p>
+              </form>
+            </section>
+          </article>
+
+          <article id="componentPanel" class="panel hidden">
+            <div class="component-header">
+              <h3 id="componentPanelTitle" class="section-title">Component Details</h3>
+              <button id="closeComponentPanelButton" class="secondary-button" type="button">Close</button>
+            </div>
+            <div id="componentInfoGrid" class="info-grid"></div>
+
+            <form id="componentTrackingForm" class="tracking-form">
+              <h4>Update Status</h4>
+              <div class="grid-three">
+                <div class="field-group">
+                  <label for="componentStatusInput">Status</label>
+                  <select id="componentStatusInput">
+                    <option value="planning">Planning</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="inspection">Inspection</option>
+                    <option value="logistics">Logistics</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="componentDeliveryInput">Delivery Date</label>
+                  <input id="componentDeliveryInput" type="date" />
+                </div>
+                <div class="field-group">
+                  <label for="componentProgressInput">Progress (%)</label>
+                  <input id="componentProgressInput" type="number" min="0" max="100" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit">Update Status</button>
+              </div>
+              <p id="componentTrackingMessage" class="message-line"></p>
+            </form>
+
+            <div class="tab-row" id="componentTabRow">
+              <button class="tab-button active" data-component-tab="chat">Component Timeline Chat</button>
+              <button class="tab-button" data-component-tab="documents">Component Documents</button>
+              <button class="tab-button" data-component-tab="progress">Progress Updates</button>
+              <button class="tab-button" data-component-tab="logistics">Logistics Updates</button>
+            </div>
+
+            <section id="component-tab-chat" class="tab-panel active">
+              <div id="componentChatFeed" class="chat-feed"></div>
+              <form id="componentChatForm" class="chat-form">
+                <div class="grid-two">
+                  <div class="field-group">
+                    <label for="componentChatType">Message Type</label>
+                    <select id="componentChatType">
+                      <option value="text">Text Message</option>
+                      <option value="photo">Photo Message</option>
+                      <option value="file">File Attachment</option>
+                      <option value="status_update">Status Update</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="componentChatAttachment">Attachment URL</label>
+                    <input id="componentChatAttachment" type="text" placeholder="/uploads/your-file.ext" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="componentChatText">Message</label>
+                  <textarea id="componentChatText" rows="3" placeholder="Type component update"></textarea>
+                </div>
+                <div class="form-actions">
+                  <input id="componentChatFileInput" type="file" />
+                  <button id="componentChatUploadButton" class="secondary-button" type="button">Upload File</button>
+                  <button id="componentChatCameraButton" class="secondary-button" type="button" title="Capture photo with location & timestamp">
+                    <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle">photo_camera</span> Capture
+                  </button>
+                  <input id="componentChatCameraInput" type="file" accept="image/*" capture="environment" style="display:none" />
+                  <button type="submit">Send Component Message</button>
+                </div>
+                <p id="componentChatGeoInfo" class="message-line" style="font-size:12px"></p>
+                <p id="componentChatMessage" class="message-line"></p>
+              </form>
+            </section>
+
+            <section id="component-tab-documents" class="tab-panel">
+              <div class="table-wrapper">
+                <table class="data-table" id="componentDocumentsTable">
+                  <thead>
+                    <tr>
+                      <th>File Name</th>
+                      <th>Type</th>
+                      <th>Upload Date</th>
+                      <th>Uploaded By</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <form id="componentDocumentForm" class="upload-form">
+                <div class="grid-two">
+                  <div class="field-group">
+                    <label for="componentDocumentTitle">Document Title</label>
+                    <input id="componentDocumentTitle" type="text" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="componentDocumentType">Document Type</label>
+                    <select id="componentDocumentType">
+                      <option value="general">General</option>
+                      <option value="po">Purchase Order</option>
+                      <option value="drawing">Drawing</option>
+                      <option value="quality">Quality</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <input id="componentDocumentFileInput" type="file" required />
+                  <button type="submit">Upload Document</button>
+                </div>
+                <p id="componentDocumentMessage" class="message-line"></p>
+              </form>
+            </section>
+
+            <section id="component-tab-progress" class="tab-panel">
+              <div class="table-wrapper">
+                <table class="data-table" id="progressUpdatesTable">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>User</th>
+                      <th>Message</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section id="component-tab-logistics" class="tab-panel">
+              <div class="table-wrapper">
+                <table class="data-table" id="logisticsUpdatesTable">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>User</th>
+                      <th>Message</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+          </article>
+        </section>
+
+        <section id="view-teams" class="view">
+          <article class="panel">
+            <h3 class="section-title">Teams</h3>
+            <div class="table-wrapper">
+              <table class="data-table" id="teamsTable">
+                <thead>
+                  <tr>
+                    <th>Team Name</th>
+                    <th>Type</th>
+                    <th>Members</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="teamsMessage" class="message-line"></p>
+          </article>
+        </section>
+
+        <section id="view-vendors" class="view">
+          <article class="panel">
+            <h3 class="section-title">Vendors</h3>
+            <div class="table-wrapper">
+              <table class="data-table" id="vendorsTable">
+                <thead>
+                  <tr>
+                    <th>Vendor</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="vendorsMessage" class="message-line"></p>
+          </article>
+        </section>
+
+        <section id="view-documents" class="view">
+          <article class="panel">
+            <h3 class="section-title">Documents</h3>
+            <div class="toolbar">
+              <div class="field-group">
+                <label for="globalDocumentProjectSelect">Project</label>
+                <select id="globalDocumentProjectSelect"></select>
+              </div>
+              <button id="loadGlobalDocumentsButton" type="button">Load</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="globalDocumentsTable">
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Upload Date</th>
+                    <th>Uploaded By</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="globalDocumentsMessage" class="message-line"></p>
+          </article>
+        </section>
+
+        <section id="view-notifications" class="view">
+          <article class="panel">
+            <h3 class="section-title">Notifications</h3>
+            <div class="table-wrapper">
+              <table class="data-table" id="notificationsTable">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Message</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p id="notificationsMessage" class="message-line"></p>
+          </article>
+        </section>
+
+        <section id="view-admin" class="view">
+          <article class="panel">
+            <h3 class="section-title">Admin Panel</h3>
+            <div class="grid-three">
+              <div class="sub-panel">
+                <h4>Create Project</h4>
+                <form id="createProjectForm">
+                  <div class="field-group"><label for="newProjectName">Project Name</label><input id="newProjectName" required /></div>
+                  <div class="field-group"><label for="newProjectCode">Project Code</label><input id="newProjectCode" /></div>
+                  <div class="field-group"><label for="newProjectDescription">Description</label><input id="newProjectDescription" /></div>
+                  <div class="form-actions"><button type="submit">Create Project</button></div>
+                </form>
+              </div>
+
+              <div class="sub-panel">
+                <h4>Add Section</h4>
+                <form id="createSectionForm">
+                  <div class="field-group"><label for="adminSectionProject">Project</label><select id="adminSectionProject"></select></div>
+                  <div class="field-group"><label for="newSectionName">Section Name</label><input id="newSectionName" required /></div>
+                  <div class="field-group"><label for="newSectionDescription">Description</label><input id="newSectionDescription" /></div>
+                  <div class="form-actions"><button type="submit">Add Section</button></div>
+                </form>
+              </div>
+
+              <div class="sub-panel">
+                <h4>Add Component</h4>
+                <form id="createComponentForm">
+                  <div class="field-group"><label for="adminComponentProject">Project</label><select id="adminComponentProject"></select></div>
+                  <div class="field-group"><label for="adminComponentSection">Section</label><select id="adminComponentSection"></select></div>
+                  <div class="field-group"><label for="newComponentName">Component Name</label><input id="newComponentName" required /></div>
+                  <div class="field-group"><label for="newComponentReference">Reference Key</label><input id="newComponentReference" required /></div>
+                  <div class="field-group">
+                    <label for="newComponentStatus">Status</label>
+                    <select id="newComponentStatus">
+                      <option value="planning">Planning</option>
+                      <option value="manufacturing">Manufacturing</option>
+                      <option value="inspection">Inspection</option>
+                      <option value="logistics">Logistics</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                  </div>
+                  <div class="form-actions"><button type="submit">Add Component</button></div>
+                </form>
+              </div>
+            </div>
+            <p id="adminStructureMessage" class="message-line"></p>
+
+            <div class="grid-two">
+              <div>
+                <h4>Invite User</h4>
+                <form id="inviteForm">
+                  <div class="field-group"><label>Name</label><input id="inviteName" required /></div>
+                  <div class="field-group"><label>Email</label><input id="inviteEmail" type="email" required /></div>
+                  <div class="field-group"><label>Role</label><select id="inviteRole"></select></div>
+                  <div class="field-group"><label>Team</label><select id="inviteTeam"></select></div>
+                  <div class="field-group"><label>Project Assignment (Optional)</label><select id="inviteProject"></select></div>
+                  <div class="form-actions"><button type="submit">Invite User</button></div>
+                </form>
+                <p id="inviteMessage" class="message-line"></p>
+              </div>
+              <div>
+                <h4>Assign Role</h4>
+                <form id="assignRoleForm">
+                  <div class="field-group"><label>User</label><select id="assignRoleUser"></select></div>
+                  <div class="field-group"><label>Role</label><select id="assignRoleTarget"></select></div>
+                  <div class="form-actions"><button type="submit">Assign Role</button></div>
+                </form>
+              </div>
+            </div>
+
+            <h4>Users</h4>
+            <div class="table-wrapper">
+              <table class="data-table" id="usersTable">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <h4>System Activity Logs</h4>
+            <div class="table-wrapper">
+              <table class="data-table" id="auditLogsTable">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Action</th>
+                    <th>Actor</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app-shell.js"></script>
+  </body>
+</html>
+

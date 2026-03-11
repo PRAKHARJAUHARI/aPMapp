@@ -1,0 +1,12 @@
+Inspection Checklist - Mill 1 Gearbox
+-------------------------------------
+Date: 2026-03-10
+Inspector: Ayesha
+
+1) Gear tooth profile tolerance: PASS
+2) Shaft concentricity: PASS
+3) Surface finish roughness: PASS
+4) Bolt torque verification: PASS
+
+Remarks:
+Ready for logistics dispatch after final sign-off.

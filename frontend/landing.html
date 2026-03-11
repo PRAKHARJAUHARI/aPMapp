@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>aPMapp | Industrial Project Management SaaS</title>
+<meta name="description" content="The end-to-end platform for sugar mill manufacturing. Coordinate vendors, monitor components, and track logistics in one unified workspace."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#4F46E5",
+                    "background-light": "#f8f9fc",
+                    "background-dark": "#111121",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+                borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+            },
+        },
+    }
+</script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+    .hero-pattern { background-image: radial-gradient(circle at 2px 2px, rgba(79, 70, 229, 0.05) 1px, transparent 0); background-size: 24px 24px; }
+
+    /* Scroll reveal animations */
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* Float animation for hero mockup */
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-12px); }
+    }
+    .float-anim { animation: float 6s ease-in-out infinite; }
+
+    /* Counter animation */
+    @keyframes countUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .count-anim { animation: countUp 0.6s ease-out forwards; }
+
+    /* Pulse glow on CTA */
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+        50% { box-shadow: 0 0 20px 8px rgba(79, 70, 229, 0.15); }
+    }
+    .pulse-cta:hover { animation: pulse-glow 2s ease-in-out infinite; }
+
+    /* Mill accordion */
+    .mill-body { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.3s ease; padding-top: 0; padding-bottom: 0; }
+    .mill-section.open .mill-body { max-height: 600px; padding-bottom: 16px; overflow-y: auto; }
+    .mill-section .rotate-icon { transition: transform 0.3s ease; }
+    .mill-section.open .rotate-icon { transform: rotate(180deg); }
+    .mill-toggle { cursor: pointer; border: none; background: none; }
+    .mill-toggle:hover { background: #f8fafc; }
+</style>
+</head>
+<body class="bg-background-light text-slate-900 font-display">
+
+<!-- Sticky Navbar -->
+<nav class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 backdrop-blur-md transition-all duration-300">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-xl">factory</span>
+        </div>
+        <span class="text-xl font-bold tracking-tight text-slate-900">aPMapp</span>
+    </div>
+    <div class="hidden md:flex items-center gap-8">
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#features">Features</a>
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#how-it-works">How it Works</a>
+        <a class="text-sm font-medium hover:text-primary transition-colors" href="#testimonials">Testimonials</a>
+    </div>
+    <div class="flex items-center gap-3">
+        <a href="/login" class="hidden sm:inline-block text-sm font-semibold px-4 py-2 hover:bg-slate-100 rounded-lg transition-all">Login</a>
+        <a href="/signup" class="bg-primary text-white text-sm font-semibold px-4 py-2 rounded-lg hover:shadow-lg hover:shadow-primary/20 transition-all">Sign Up</a>
+        <button id="landingMenuToggle" class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors" aria-label="Toggle menu">
+            <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+    </div>
+</div>
+<!-- Mobile Nav Drawer -->
+<div id="landingMobileNav" class="hidden md:hidden border-t border-slate-100 bg-white/95 backdrop-blur-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3">
+        <a class="text-base font-medium hover:text-primary transition-colors py-2" href="#features">Features</a>
+        <a class="text-base font-medium hover:text-primary transition-colors py-2" href="#how-it-works">How it Works</a>
+        <a class="text-base font-medium hover:text-primary transition-colors py-2" href="#testimonials">Testimonials</a>
+        <a href="/login" class="text-base font-semibold hover:text-primary transition-colors py-2 sm:hidden">Login</a>
+    </div>
+</div>
+</nav>
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden pt-20 pb-24 hero-pattern">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+    <div class="z-10 reveal visible">
+        <h1 class="text-5xl lg:text-7xl font-black leading-[1.1] mb-6 tracking-tight">
+            Industrial Project <br/>
+            <span class="bg-gradient-to-r from-primary to-indigo-400 bg-clip-text text-transparent">Management, Simplified</span>
+        </h1>
+        <p class="text-lg text-slate-600 mb-10 max-w-xl leading-relaxed">
+            The end-to-end platform for sugar mill manufacturing. Coordinate vendors, monitor components, and track logistics in one unified workspace.
+        </p>
+        <div class="flex flex-wrap gap-4">
+            <a href="/signup" class="bg-primary text-white px-8 py-4 rounded-xl font-bold text-lg hover:scale-105 transition-transform pulse-cta inline-block">Get Started</a>
+            <button class="border border-slate-200 px-8 py-4 rounded-xl font-bold text-lg hover:bg-slate-50 transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined">play_circle</span> Watch Demo
+            </button>
+        </div>
+    </div>
+    <div class="relative float-anim">
+        <div class="absolute -inset-4 bg-primary/5 rounded-3xl blur-3xl"></div>
+        <div class="relative glass-card border border-primary/10 rounded-2xl shadow-2xl p-6 flex flex-col gap-6">
+            <div class="flex items-center justify-between border-b border-primary/5 pb-4">
+                <div class="flex gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                    <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+                    <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+                </div>
+                <div class="text-xs font-mono text-slate-400">PROJECT_DASHBOARD_V2</div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-primary/10 shadow-sm">
+                    <p class="text-xs text-slate-500 font-semibold mb-1 uppercase">Project Health</p>
+                    <h3 class="text-2xl font-bold text-emerald-500">94.2%</h3>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3"><div class="bg-emerald-500 h-1.5 rounded-full" style="width: 94%"></div></div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-primary/10 shadow-sm">
+                    <p class="text-xs text-slate-500 font-semibold mb-1 uppercase">Component Status</p>
+                    <h3 class="text-2xl font-bold text-primary">Active</h3>
+                    <div class="flex mt-3 gap-1">
+                        <div class="h-4 w-1 bg-primary/20"></div>
+                        <div class="h-4 w-1 bg-primary/40"></div>
+                        <div class="h-4 w-1 bg-primary/60"></div>
+                        <div class="h-4 w-1 bg-primary"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="h-32 bg-slate-50 rounded-xl border border-dashed border-primary/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-slate-300">analytics</span>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Stats Bar -->
+<div class="bg-white border-y border-primary/5 py-10">
+<div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div class="reveal"><p class="text-3xl font-black text-primary mb-1">500+</p><p class="text-sm font-medium text-slate-500">Projects Managed</p></div>
+        <div class="reveal reveal-delay-1"><p class="text-3xl font-black text-primary mb-1">120+</p><p class="text-sm font-medium text-slate-500">Teams Connected</p></div>
+        <div class="reveal reveal-delay-2"><p class="text-3xl font-black text-primary mb-1">10k+</p><p class="text-sm font-medium text-slate-500">Components Tracked</p></div>
+        <div class="reveal reveal-delay-3"><p class="text-3xl font-black text-primary mb-1">98%</p><p class="text-sm font-medium text-slate-500">On-Time Delivery</p></div>
+    </div>
+</div>
+</div>
+
+<!-- Features Grid -->
+<section class="py-24 bg-background-light" id="features">
+<div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+        <h2 class="text-4xl font-black mb-4 tracking-tight">Everything You Need to Manage Industrial Projects</h2>
+        <p class="text-slate-600">Powerful features tailored for the complexity of sugar mill engineering and manufacturing.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all reveal">
+            <span class="material-symbols-outlined text-primary mb-4 p-3 bg-primary/10 rounded-xl text-3xl">monitoring</span>
+            <h3 class="text-xl font-bold mb-2">Project Tracking</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">Full lifecycle visibility from raw material procurement to final assembly and site installation.</p>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all reveal reveal-delay-1">
+            <span class="material-symbols-outlined text-primary mb-4 p-3 bg-primary/10 rounded-xl text-3xl">settings</span>
+            <h3 class="text-xl font-bold mb-2">Component Monitoring</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">Drill down into every single gear, turbine, and pipe. Know exactly where your inventory stands.</p>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all reveal reveal-delay-2">
+            <span class="material-symbols-outlined text-primary mb-4 p-3 bg-primary/10 rounded-xl text-3xl">groups</span>
+            <h3 class="text-xl font-bold mb-2">Vendor Coordination</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">Centralized portal for suppliers to update progress, upload quality reports, and manage timelines.</p>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all reveal reveal-delay-3">
+            <span class="material-symbols-outlined text-primary mb-4 p-3 bg-primary/10 rounded-xl text-3xl">description</span>
+            <h3 class="text-xl font-bold mb-2">Document Management</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">Store all engineering blueprints, CAD designs, and compliance certificates in a secure cloud vault.</p>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all reveal reveal-delay-4">
+            <span class="material-symbols-outlined text-primary mb-4 p-3 bg-primary/10 rounded-xl text-3xl">forum</span>
+            <h3 class="text-xl font-bold mb-2">Team Collaboration</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">Bridging the gap between design engineers, site supervisors, and project managers in real-time.</p>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all reveal reveal-delay-5">
+            <span class="material-symbols-outlined text-primary mb-4 p-3 bg-primary/10 rounded-xl text-3xl">local_shipping</span>
+            <h3 class="text-xl font-bold mb-2">Logistics Tracking</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">Manage heavy equipment transport, customs clearance, and last-mile delivery to the mill site.</p>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- How It Works -->
+<section class="py-24 bg-white" id="how-it-works">
+<div class="max-w-7xl mx-auto px-6">
+    <h2 class="text-3xl font-black text-center mb-16 tracking-tight reveal">How It Works</h2>
+    <div class="flex flex-col md:flex-row items-center justify-between gap-12 relative">
+        <div class="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-primary/10 -translate-y-1/2 z-0"></div>
+        <div class="flex flex-col items-center text-center max-w-[280px] relative z-10 bg-white px-4 reveal">
+            <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center font-black text-2xl mb-6 shadow-xl shadow-primary/20">1</div>
+            <h3 class="text-xl font-bold mb-3">Create Project Structure</h3>
+            <p class="text-slate-500 text-sm">Define mill components, timelines, and milestones using our industrial-grade templates.</p>
+        </div>
+        <div class="flex flex-col items-center text-center max-w-[280px] relative z-10 bg-white px-4 reveal reveal-delay-1">
+            <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center font-black text-2xl mb-6 shadow-xl shadow-primary/20">2</div>
+            <h3 class="text-xl font-bold mb-3">Assign Teams & Vendors</h3>
+            <p class="text-slate-500 text-sm">Invite internal teams and external suppliers. Assign responsibility at the component level.</p>
+        </div>
+        <div class="flex flex-col items-center text-center max-w-[280px] relative z-10 bg-white px-4 reveal reveal-delay-2">
+            <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center font-black text-2xl mb-6 shadow-xl shadow-primary/20">3</div>
+            <h3 class="text-xl font-bold mb-3">Track Progress</h3>
+            <p class="text-slate-500 text-sm">Monitor daily updates, manage bottlenecks, and ensure the mill opens on schedule.</p>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Sample Sugar Mill Project Showcase -->
+<section class="py-24 bg-gradient-to-b from-white to-background-light" id="sample-project">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-16 reveal">
+        <span class="inline-block bg-primary/10 text-primary px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4">Live Demo</span>
+        <h2 class="text-4xl font-black tracking-tight mb-4">Sample Sugar Mill Project</h2>
+        <p class="text-slate-500 max-w-2xl mx-auto">Explore a real-world sugar mill manufacturing project. Click each section to see components, statuses, and vendor assignments — exactly as they appear in aPMapp.</p>
+    </div>
+
+    <!-- Project Header -->
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden mb-8 reveal">
+        <div class="bg-gradient-to-r from-primary to-indigo-500 px-6 sm:px-8 py-6 text-white">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-2xl font-black">Shree Ganesh Sugar Mill — 5000 TCD</h3>
+                    <p class="text-indigo-200 text-sm mt-1">Project Code: SGSM-5000 · Maharashtra, India · Target: March 2026</p>
+                </div>
+                <div class="flex gap-3">
+                    <div class="bg-white/20 backdrop-blur rounded-lg px-4 py-2 text-center">
+                        <div class="text-2xl font-black">10</div>
+                        <div class="text-xs text-indigo-200">Sections</div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur rounded-lg px-4 py-2 text-center">
+                        <div class="text-2xl font-black">47</div>
+                        <div class="text-xs text-indigo-200">Components</div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur rounded-lg px-4 py-2 text-center">
+                        <div class="text-2xl font-black">73%</div>
+                        <div class="text-xs text-indigo-200">Progress</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Accordion -->
+    <div class="space-y-3 reveal reveal-delay-1" id="millSections">
+
+        <!-- 1. Cane Preparation -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold">1</span>
+                    <div><div class="font-bold text-slate-900">Cane Preparation Station</div><div class="text-xs text-slate-400">5 components · 85% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Cane Unloading Crane (25T)</td><td class="text-slate-500">Isgec Heavy Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Cane Kicker (Leveler)</td><td class="text-slate-500">Bajaj Steel Ind.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Fibrizer (Heavy Duty)</td><td class="text-slate-500">Triveni Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:90%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Cane Carrier Chain</td><td class="text-slate-500">Uttam Sugar Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Magnetic Separator</td><td class="text-slate-500">Eriez India</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Logistics</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:55%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 2. Juice Extraction (Milling Tandem) -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold">2</span>
+                    <div><div class="font-bold text-slate-900">Milling Tandem (6-Roller)</div><div class="text-xs text-slate-400">6 components · 78% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Primary Mill Roller Set</td><td class="text-slate-500">Walchandnagar Ind.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Secondary Mill Unit</td><td class="text-slate-500">Walchandnagar Ind.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Inter-Carrier Conveyor</td><td class="text-slate-500">Uttam Sugar Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:60%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Juice Screen (DSM Type)</td><td class="text-slate-500">Praj Industries</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:85%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Hydraulic Mill Drive</td><td class="text-slate-500">Bosch Rexroth</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Bagasse Elevator</td><td class="text-slate-500">Bajaj Steel Ind.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Logistics</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:45%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 3. Juice Clarification -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center text-sm font-bold">3</span>
+                    <div><div class="font-bold text-slate-900">Juice Clarification House</div><div class="text-xs text-slate-400">5 components · 68% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Juice Heater (Primary)</td><td class="text-slate-500">Thermax Ltd.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Continuous Clarifier (SRI)</td><td class="text-slate-500">Praj Industries</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:55%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Liming & Sulphitation Unit</td><td class="text-slate-500">SS Engineering</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:80%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Mud Mixer & Vacuum Filter</td><td class="text-slate-500">Isgec Heavy Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:40%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Juice Weighing Scale</td><td class="text-slate-500">Mettler Toledo</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 4. Evaporation Station -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-sm font-bold">4</span>
+                    <div><div class="font-bold text-slate-900">Evaporation Station</div><div class="text-xs text-slate-400">5 components · 72% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Quadruple Effect Evaporator Body</td><td class="text-slate-500">Thermax Ltd.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Vapour Cell Condenser</td><td class="text-slate-500">SS Engineering</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Syrup Clarification Tank</td><td class="text-slate-500">Praj Industries</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:50%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Condensate Recovery System</td><td class="text-slate-500">Forbes Marshall</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Logistics</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:35%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Juice Heater (Secondary)</td><td class="text-slate-500">Thermax Ltd.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:75%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 5. Crystallization (Pan House) -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center text-sm font-bold">5</span>
+                    <div><div class="font-bold text-slate-900">Crystallization & Pan House</div><div class="text-xs text-slate-400">5 components · 64% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Vacuum Pan (A-Massecuite)</td><td class="text-slate-500">Triveni Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Vacuum Pan (B-Massecuite)</td><td class="text-slate-500">Triveni Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:55%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Crystallizer (Vertical Cooling)</td><td class="text-slate-500">SS Engineering</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:40%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Seed Melter Unit</td><td class="text-slate-500">Daurala Sugar</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Planning</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-slate-400 h-2 rounded-full" style="width:15%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Massecuite Pump & Piping</td><td class="text-slate-500">Kirloskar Brothers</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:70%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 6. Centrifugation -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-600 flex items-center justify-center text-sm font-bold">6</span>
+                    <div><div class="font-bold text-slate-900">Centrifugal Station</div><div class="text-xs text-slate-400">4 components · 70% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Auto Batch Centrifuge (A-Sugar)</td><td class="text-slate-500">Western States</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Continuous Centrifuge (B-Sugar)</td><td class="text-slate-500">BMA Germany</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Logistics</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:50%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Molasses Storage Tank (SS)</td><td class="text-slate-500">Bajaj Steel Ind.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Sugar Grasshopper Conveyor</td><td class="text-slate-500">Uttam Sugar Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:30%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 7. Drying & Packaging -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-lime-100 text-lime-600 flex items-center justify-center text-sm font-bold">7</span>
+                    <div><div class="font-bold text-slate-900">Sugar Drying, Grading & Packing</div><div class="text-xs text-slate-400">5 components · 58% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Rotary Sugar Dryer</td><td class="text-slate-500">Mitchell Dryers</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Sugar Grading Screen</td><td class="text-slate-500">Russell Finex</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:45%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Sugar Hopper & Weigher</td><td class="text-slate-500">Mettler Toledo</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:80%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Auto Bag Stitching Machine</td><td class="text-slate-500">Newlong India</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Planning</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-slate-400 h-2 rounded-full" style="width:10%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Sugar Godown Belt Conveyor</td><td class="text-slate-500">Uttam Sugar Eng.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:35%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 8. Boiler & Power Plant -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-sm font-bold">8</span>
+                    <div><div class="font-bold text-slate-900">Boiler House & Co-gen Power Plant</div><div class="text-xs text-slate-400">6 components · 82% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Bagasse Fired Boiler (87 kg/cm²)</td><td class="text-slate-500">Thermax Ltd.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Turbine Generator (30 MW)</td><td class="text-slate-500">Triveni Turbines</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Economizer & Air Pre-Heater</td><td class="text-slate-500">Thermax Ltd.</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">ESP (Electrostatic Precipitator)</td><td class="text-slate-500">Hamon India</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:78%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">ID/FD Fan Assembly</td><td class="text-slate-500">Reitz India</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Logistics</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:60%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">DM Water Plant</td><td class="text-slate-500">Ion Exchange</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 9. Water Treatment Plant -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-600 flex items-center justify-center text-sm font-bold">9</span>
+                    <div><div class="font-bold text-slate-900">Water Treatment & Cooling</div><div class="text-xs text-slate-400">3 components · 90% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Cooling Tower (FRP, 3-Cell)</td><td class="text-slate-500">Paharpur Cooling</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Raw Water Pump House</td><td class="text-slate-500">Kirloskar Brothers</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">Completed</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:100%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Chemical Dosing System</td><td class="text-slate-500">Grundfos India</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">Logistics</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-amber-500 h-2 rounded-full" style="width:65%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+        <!-- 10. Effluent Treatment Plant -->
+        <div class="mill-section bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <button class="mill-toggle w-full flex items-center justify-between px-6 py-4 text-left group" onclick="this.parentElement.classList.toggle('open')">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center text-sm font-bold">10</span>
+                    <div><div class="font-bold text-slate-900">Effluent Treatment Plant (ETP)</div><div class="text-xs text-slate-400">3 components · 55% complete</div></div>
+                </div>
+                <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors rotate-icon">expand_more</span>
+            </button>
+            <div class="mill-body px-6 pb-4">
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-xs text-slate-400 uppercase border-b"><th class="py-2 text-left">Component</th><th class="py-2 text-left">Vendor</th><th class="py-2 text-left">Status</th><th class="py-2 text-left">Progress</th></tr></thead><tbody>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Anaerobic Digester (UASB)</td><td class="text-slate-500">Enviro Control</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:50%"></div></div></td></tr>
+                    <tr class="border-b border-slate-50"><td class="py-2 font-medium">Aeration Basin & SBR</td><td class="text-slate-500">Enviro Control</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">Manufacturing</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width:40%"></div></div></td></tr>
+                    <tr><td class="py-2 font-medium">Treated Water Holding Pond</td><td class="text-slate-500">Civil Works (Local)</td><td><span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">Inspection</span></td><td><div class="w-20 bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width:75%"></div></div></td></tr>
+                </tbody></table></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-12 reveal reveal-delay-2">
+        <a href="/signup" class="bg-primary text-white px-8 py-4 rounded-xl font-bold text-lg hover:scale-105 transition-transform inline-block shadow-xl shadow-primary/20">Start Your Project →</a>
+    </div>
+</div>
+</section>
+
+<!-- Feature Spotlight 1 -->
+<section class="py-24 bg-background-light overflow-hidden">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+    <div class="reveal">
+        <span class="inline-block bg-primary/10 text-primary px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4">Command Center</span>
+        <h2 class="text-4xl font-black mb-6 tracking-tight">Real-Time Dashboard for Mill Oversight</h2>
+        <p class="text-slate-600 leading-relaxed mb-8">Get a 360-degree view of your entire manufacturing project. From factory floor status to global logistics, aPMapp aggregates every data point into an actionable command center.</p>
+        <ul class="space-y-4">
+            <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary">check_circle</span><span class="font-medium">Live progress bars for every sub-assembly</span></li>
+            <li class="flex items-start gap-3"><span class="material-symbols-outlined text-primary">check_circle</span><span class="font-medium">Automated risk detection for supply chain delays</span></li>
+        </ul>
+    </div>
+    <div class="relative reveal reveal-delay-2">
+        <div class="bg-primary/20 absolute -inset-10 blur-3xl rounded-full"></div>
+        <div class="relative bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800">
+            <div class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 border-b border-slate-700"><div class="w-2 h-2 rounded-full bg-slate-600"></div><div class="w-2 h-2 rounded-full bg-slate-600"></div></div>
+            <div class="p-8 flex flex-col gap-4">
+                <div class="h-8 w-1/3 bg-slate-800 rounded"></div>
+                <div class="grid grid-cols-3 gap-3"><div class="h-24 bg-slate-800 rounded-lg"></div><div class="h-24 bg-primary/40 rounded-lg border border-primary/50"></div><div class="h-24 bg-slate-800 rounded-lg"></div></div>
+                <div class="h-32 bg-slate-800 rounded-lg"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Feature Spotlight 2 -->
+<section class="py-24 bg-white overflow-hidden">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+    <div class="order-2 lg:order-1 relative reveal">
+        <div class="bg-indigo-500/10 absolute -inset-10 blur-3xl rounded-full"></div>
+        <div class="relative bg-white border border-slate-200 rounded-2xl shadow-xl p-6">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">JD</div>
+                <div class="flex-1"><div class="h-4 w-24 bg-slate-100 rounded mb-1"></div><div class="h-3 w-40 bg-slate-50 rounded"></div></div>
+            </div>
+            <div class="space-y-4">
+                <div class="flex justify-end"><div class="bg-primary text-white p-3 rounded-2xl rounded-tr-none text-sm max-w-[80%]">Component #B-202 casting complete. Shipping to mill site next Tuesday.</div></div>
+                <div class="flex justify-start"><div class="bg-slate-100 p-3 rounded-2xl rounded-tl-none text-sm max-w-[80%]">Received. QC report attached for review.</div></div>
+                <div class="p-3 border border-slate-100 rounded-xl flex items-center gap-3"><span class="material-symbols-outlined text-amber-500">attach_file</span><span class="text-xs font-mono">QC_REPORT_VALVE_202.pdf</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="order-1 lg:order-2 reveal reveal-delay-1">
+        <span class="inline-block bg-primary/10 text-primary px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4">Sync Teams</span>
+        <h2 class="text-4xl font-black mb-6 tracking-tight">Timeline Collaboration</h2>
+        <p class="text-slate-600 leading-relaxed mb-8">Kill the email threads. aPMapp puts communication exactly where it belongs: attached to project tasks and components. Everyone stays in the loop, always.</p>
+        <div class="grid grid-cols-2 gap-6">
+            <div><h4 class="font-bold mb-2">Instant Updates</h4><p class="text-sm text-slate-500">Push notifications for critical path changes.</p></div>
+            <div><h4 class="font-bold mb-2">Audit Trails</h4><p class="text-sm text-slate-500">Complete history of decisions and approvals.</p></div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-24 bg-background-light" id="testimonials">
+<div class="max-w-7xl mx-auto px-6">
+    <h2 class="text-3xl font-black text-center mb-16 tracking-tight reveal">Trusted by Industry Leaders</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 reveal">
+            <div class="flex gap-1 text-amber-400 mb-6"><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span></div>
+            <p class="text-slate-600 italic mb-8 leading-relaxed">"aPMapp transformed our project tracking. We reduced our manufacturing delays by 40% in just one project cycle."</p>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">RS</div>
+                <div><p class="font-bold">Rajesh Sharma</p><p class="text-xs text-slate-500">Chief Engineer, Apex Sugar Mills</p></div>
+            </div>
+        </div>
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 reveal reveal-delay-1">
+            <div class="flex gap-1 text-amber-400 mb-6"><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span></div>
+            <p class="text-slate-600 italic mb-8 leading-relaxed">"The vendor portal alone saved us hundreds of man-hours. Communication is finally organized and transparent."</p>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">ER</div>
+                <div><p class="font-bold">Elena Rodriguez</p><p class="text-xs text-slate-500">Operations Manager, Global Industrial</p></div>
+            </div>
+        </div>
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 reveal reveal-delay-2">
+            <div class="flex gap-1 text-amber-400 mb-6"><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span><span class="material-symbols-outlined">star</span></div>
+            <p class="text-slate-600 italic mb-8 leading-relaxed">"Finally, a software that understands the complexity of industrial heavy engineering. Highly recommend for large scale mills."</p>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">MC</div>
+                <div><p class="font-bold">Michael Chen</p><p class="text-xs text-slate-500">Project Director, Zenith Biofuel</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- CTA Banner -->
+<section class="py-20 px-6">
+<div class="max-w-5xl mx-auto bg-primary rounded-[2rem] p-12 text-center relative overflow-hidden reveal">
+    <div class="absolute inset-0 bg-gradient-to-br from-indigo-500 to-primary/0 opacity-50"></div>
+    <div class="relative z-10">
+        <h2 class="text-4xl lg:text-5xl font-black text-white mb-6 tracking-tight">Ready to Streamline Your Projects?</h2>
+        <p class="text-white/80 mb-10 text-lg max-w-2xl mx-auto">Join hundreds of manufacturing teams delivering industrial projects on time and under budget.</p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="/signup" class="bg-white text-primary px-10 py-4 rounded-xl font-bold text-lg hover:bg-slate-50 transition-colors inline-block">Start Free Trial</a>
+            <a href="/login" class="bg-primary/20 border border-white/20 text-white px-10 py-4 rounded-xl font-bold text-lg hover:bg-white/10 transition-colors inline-block">Login Now</a>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-slate-950 text-slate-400 py-20 border-t border-slate-900">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+    <div class="lg:col-span-2">
+        <div class="flex items-center gap-2 mb-6">
+            <div class="w-8 h-8 bg-primary rounded flex items-center justify-center text-white"><span class="material-symbols-outlined text-sm">factory</span></div>
+            <span class="text-xl font-bold text-white tracking-tight">aPMapp</span>
+        </div>
+        <p class="text-sm max-w-xs leading-relaxed mb-6">The premium industrial project management platform purpose-built for sugar mill manufacturing and heavy engineering sectors.</p>
+        <div class="flex gap-4">
+            <a class="hover:text-white transition-colors" href="#"><span class="material-symbols-outlined">language</span></a>
+            <a class="hover:text-white transition-colors" href="#"><span class="material-symbols-outlined">mail</span></a>
+            <a class="hover:text-white transition-colors" href="#"><span class="material-symbols-outlined">phone</span></a>
+        </div>
+    </div>
+    <div>
+        <h4 class="text-white font-bold mb-6">Product</h4>
+        <ul class="space-y-4 text-sm">
+            <li><a class="hover:text-white transition-colors" href="#features">Features</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Enterprise</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Solutions</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Roadmap</a></li>
+        </ul>
+    </div>
+    <div>
+        <h4 class="text-white font-bold mb-6">Company</h4>
+        <ul class="space-y-4 text-sm">
+            <li><a class="hover:text-white transition-colors" href="#">About Us</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Careers</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Blog</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Contact</a></li>
+        </ul>
+    </div>
+    <div>
+        <h4 class="text-white font-bold mb-6">Legal</h4>
+        <ul class="space-y-4 text-sm">
+            <li><a class="hover:text-white transition-colors" href="#">Privacy Policy</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Terms of Service</a></li>
+            <li><a class="hover:text-white transition-colors" href="#">Security</a></li>
+        </ul>
+    </div>
+</div>
+<div class="max-w-7xl mx-auto px-6 mt-20 pt-8 border-t border-slate-900 text-xs flex flex-col md:flex-row justify-between gap-4">
+    <p>© 2024 aPMapp Industrial Systems Inc. All rights reserved.</p>
+    <p>Built with precision for the manufacturing industry.</p>
+</div>
+</footer>
+
+<!-- Scroll Reveal Script -->
+<script>
+(function() {
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function(el) { observer.observe(el); });
+
+    // Mobile hamburger menu toggle
+    var menuToggle = document.getElementById('landingMenuToggle');
+    var mobileNav = document.getElementById('landingMobileNav');
+    if (menuToggle && mobileNav) {
+        menuToggle.addEventListener('click', function() {
+            var isOpen = !mobileNav.classList.contains('hidden');
+            mobileNav.classList.toggle('hidden');
+            menuToggle.querySelector('.material-symbols-outlined').textContent = isOpen ? 'menu' : 'close';
+        });
+        // Close mobile nav when a link is tapped
+        mobileNav.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                mobileNav.classList.add('hidden');
+                menuToggle.querySelector('.material-symbols-outlined').textContent = 'menu';
+            });
+        });
+    }
+})();
+</script>
+</body>
+</html>

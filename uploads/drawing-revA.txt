@@ -1,0 +1,10 @@
+Drawing Revision
+----------------
+Document: Mill 1 Gearbox Assembly
+Revision: A
+Prepared by: Nisha (Drawing Engineer)
+
+Changes:
+- Updated bearing tolerance values
+- Added assembly torque notes
+- Marked inspection checkpoints

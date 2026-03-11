@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APMapp Collaboration Timeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-left"></div>
+    <div class="ambient ambient-right"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Industrial Project Management SaaS</p>
+          <h1>Project Collaboration Timeline</h1>
+          <p class="subtitle">
+            Team chat within project and component context with mentions, uploads, and system events.
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <div id="healthBadge" class="health-badge">Checking API health...</div>
+          <label class="field-group" for="currentUserSelect">
+            <span>Active User</span>
+            <select id="currentUserSelect"></select>
+          </label>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="panel nav-panel">
+          <section class="stack">
+            <header class="panel-head">
+              <h2>Projects</h2>
+            </header>
+            <div id="projectsList" class="list-stack"></div>
+          </section>
+
+          <section class="stack">
+            <header class="panel-head">
+              <h2>Timeline Scope</h2>
+            </header>
+            <button id="projectTimelineBtn" class="scope-btn" type="button">Project Timeline</button>
+            <div id="componentsList" class="list-stack"></div>
+          </section>
+        </aside>
+
+        <main class="panel chat-panel">
+          <header class="chat-head">
+            <div>
+              <p id="contextKind" class="context-kind">Project Timeline</p>
+              <h2 id="contextTitle">Loading...</h2>
+              <p id="contextMeta" class="context-meta"></p>
+            </div>
+            <div id="componentStatusPanel" class="status-panel hidden">
+              <label class="field-group" for="componentStatusSelect">
+                <span>Component Status</span>
+                <select id="componentStatusSelect">
+                  <option value="planning">Planning</option>
+                  <option value="manufacturing">Manufacturing</option>
+                  <option value="inspection">Inspection</option>
+                  <option value="logistics">Logistics</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </label>
+              <button id="updateStatusButton" type="button">Post System Event</button>
+            </div>
+          </header>
+
+          <section id="timelineFeed" class="timeline-feed"></section>
+
+          <form id="composerForm" class="composer">
+            <label class="field-group" for="messageTypeSelect">
+              <span>Message Type</span>
+              <select id="messageTypeSelect">
+                <option value="text">Text Message</option>
+                <option value="photo">Photo Message</option>
+                <option value="file">File Attachment</option>
+                <option value="status_update">Status Update</option>
+              </select>
+            </label>
+
+            <label class="field-group" for="messageText">
+              <span>Message</span>
+              <textarea
+                id="messageText"
+                rows="3"
+                placeholder="Type update... use @username or @component_reference"
+              ></textarea>
+            </label>
+
+            <div class="attachment-row">
+              <label class="field-group grow" for="attachmentUrlInput">
+                <span>Attachment URL</span>
+                <input
+                  id="attachmentUrlInput"
+                  type="text"
+                  placeholder="/uploads/file-name.ext"
+                  autocomplete="off"
+                />
+              </label>
+              <input id="fileInput" type="file" hidden />
+              <button id="chooseFileButton" class="ghost-btn" type="button">Choose File</button>
+              <button id="uploadFileButton" class="ghost-btn" type="button">Upload</button>
+            </div>
+
+            <div class="composer-footer">
+              <p id="selectedFileName" class="selected-file"></p>
+              <p id="composerMessage" class="composer-message"></p>
+              <button id="sendMessageButton" type="submit">Send Update</button>
+            </div>
+          </form>
+        </main>
+
+        <aside class="panel notify-panel">
+          <header class="notify-head">
+            <h2>Tagged Notifications</h2>
+            <button id="markReadButton" class="ghost-btn" type="button">Mark All Read</button>
+          </header>
+          <div id="notificationsList" class="notifications-list"></div>
+        </aside>
+      </div>
+    </div>
+
+    <template id="timelineEntryTemplate">
+      <article class="timeline-entry">
+        <div class="avatar"></div>
+        <div class="entry-main">
+          <div class="entry-meta">
+            <span class="entry-author"></span>
+            <span class="entry-time"></span>
+            <span class="entry-type"></span>
+          </div>
+          <p class="entry-text"></p>
+          <div class="entry-tags"></div>
+          <button class="component-link hidden" type="button"></button>
+          <a class="attachment-link hidden" target="_blank" rel="noreferrer"></a>
+          <img class="photo-preview hidden" alt="Timeline attachment" />
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

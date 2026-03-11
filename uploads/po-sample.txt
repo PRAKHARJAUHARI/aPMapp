@@ -1,0 +1,12 @@
+Purchase Order - Gearbox Vendor
+--------------------------------
+PO Number: PO-2026-0311
+Vendor: Sunil Precision Works
+Project: Steel Mill Expansion - Phase 2
+
+Items:
+1. Mill 1 Gearbox housing rough machining
+2. Shaft heat treatment
+3. Surface hardening
+
+Approved by Accounts Team.
